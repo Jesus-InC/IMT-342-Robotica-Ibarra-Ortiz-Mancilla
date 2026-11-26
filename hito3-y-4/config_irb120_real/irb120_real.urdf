@@ -1,0 +1,264 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="irb120">
+  <material name="naranja_abb">
+    <color rgba="1.0 0.45 0.0 1.0" />
+  </material>
+  <material name="gris_abb">
+    <color rgba="0.45 0.45 0.45 1.0" />
+  </material>
+  <material name="gris_oscuro">
+    <color rgba="0.30 0.30 0.30 1.0" />
+  </material>
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://irb120_description/meshes/visual/base_link.stl" scale="1 1 1" />
+      </geometry>
+      <material name="gris_abb" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://irb120_description/meshes/collision/base_link.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="joint_1_frame" />
+  <joint name="joint_1" type="revolute">
+    <parent link="base_link" />
+    <child link="joint_1_frame" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.87979" upper="2.87979" effort="0" velocity="4.36332" />
+  </joint>
+  <link name="link_1">
+    <visual>
+      <origin xyz="0 0.290 0" rpy="1.5707963267948966 0 0" />
+      <geometry>
+        <mesh filename="package://irb120_description/meshes/visual/link_1.stl" scale="1 1 1" />
+      </geometry>
+      <material name="naranja_abb" />
+    </visual>
+    <collision>
+      <origin xyz="0 0.290 0" rpy="1.5707963267948966 0 0" />
+      <geometry>
+        <mesh filename="package://irb120_description/meshes/collision/link_1.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="dh_frame_1_joint" type="fixed">
+    <parent link="joint_1_frame" />
+    <child link="link_1" />
+    <origin xyz="0 0 0.290" rpy="-1.5707963267948966 0 0" />
+  </joint>
+  <link name="joint_2_frame" />
+  <joint name="joint_2" type="revolute">
+    <parent link="link_1" />
+    <child link="joint_2_frame" />
+    <origin xyz="0 0 0" rpy="0 0 -1.5707963267948966" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.91986" upper="1.91986" effort="0" velocity="4.36332" />
+  </joint>
+  <link name="link_2">
+    <visual>
+      <origin xyz="-0.270 0 0" rpy="1.5707963267948966 0 1.5707963267948966" />
+      <geometry>
+        <mesh filename="package://irb120_description/meshes/visual/link_2.stl" scale="1 1 1" />
+      </geometry>
+      <material name="naranja_abb" />
+    </visual>
+    <collision>
+      <origin xyz="-0.270 0 0" rpy="1.5707963267948966 0 1.5707963267948966" />
+      <geometry>
+        <mesh filename="package://irb120_description/meshes/collision/link_2.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="dh_frame_2_joint" type="fixed">
+    <parent link="joint_2_frame" />
+    <child link="link_2" />
+    <origin xyz="0.270 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="joint_3_frame" />
+  <joint name="joint_3" type="revolute">
+    <parent link="link_2" />
+    <child link="joint_3_frame" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.91986" upper="1.22173" effort="0" velocity="4.36332" />
+  </joint>
+  <link name="link_3">
+    <visual>
+      <origin xyz="-0.070 0 0" rpy="0 -1.5707963267948966 3.141592653589793" />
+      <geometry>
+        <mesh filename="package://irb120_description/meshes/visual/link_3.stl" scale="1 1 1" />
+      </geometry>
+      <material name="naranja_abb" />
+    </visual>
+    <collision>
+      <origin xyz="-0.070 0 0" rpy="0 -1.5707963267948966 3.141592653589793" />
+      <geometry>
+        <mesh filename="package://irb120_description/meshes/collision/link_3.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="dh_frame_3_joint" type="fixed">
+    <parent link="joint_3_frame" />
+    <child link="link_3" />
+    <origin xyz="0.070 0 0" rpy="-1.5707963267948966 0 0" />
+  </joint>
+  <link name="joint_4_frame" />
+  <joint name="joint_4" type="revolute">
+    <parent link="link_3" />
+    <child link="joint_4_frame" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.79253" upper="2.79253" effort="0" velocity="5.58505" />
+  </joint>
+  <link name="link_4">
+    <visual>
+      <origin xyz="0 -0.302 0" rpy="1.5707963267948966 0 1.5707963267948966" />
+      <geometry>
+        <mesh filename="package://irb120_description/meshes/visual/link_4.stl" scale="1 1 1" />
+      </geometry>
+      <material name="naranja_abb" />
+    </visual>
+    <collision>
+      <origin xyz="0 -0.302 0" rpy="1.5707963267948966 0 1.5707963267948966" />
+      <geometry>
+        <mesh filename="package://irb120_description/meshes/collision/link_4.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="dh_frame_4_joint" type="fixed">
+    <parent link="joint_4_frame" />
+    <child link="link_4" />
+    <origin xyz="0 0 0.302" rpy="1.5707963267948966 0 0" />
+  </joint>
+  <link name="joint_5_frame" />
+  <joint name="joint_5" type="revolute">
+    <parent link="link_4" />
+    <child link="joint_5_frame" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.094395" upper="2.094395" effort="0" velocity="5.58505" />
+  </joint>
+  <link name="link_5">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 -1.5707963267948966 3.141592653589793" />
+      <geometry>
+        <mesh filename="package://irb120_description/meshes/visual/link_5.stl" scale="1 1 1" />
+      </geometry>
+      <material name="naranja_abb" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 -1.5707963267948966 3.141592653589793" />
+      <geometry>
+        <mesh filename="package://irb120_description/meshes/collision/link_5.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="dh_frame_5_joint" type="fixed">
+    <parent link="joint_5_frame" />
+    <child link="link_5" />
+    <origin xyz="0 0 0" rpy="-1.5707963267948966 0 0" />
+  </joint>
+  <link name="joint_6_frame" />
+  <joint name="joint_6" type="revolute">
+    <parent link="link_5" />
+    <child link="joint_6_frame" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.98132" upper="6.98132" effort="0" velocity="7.33038" />
+  </joint>
+  <link name="link_6">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 -1.5707963267948966 3.141592653589793" />
+      <geometry>
+        <mesh filename="package://irb120_description/meshes/visual/link_6.stl" scale="1 1 1" />
+      </geometry>
+      <material name="gris_oscuro" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 -1.5707963267948966 3.141592653589793" />
+      <geometry>
+        <mesh filename="package://irb120_description/meshes/collision/link_6.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="dh_frame_6_joint" type="fixed">
+    <parent link="joint_6_frame" />
+    <child link="link_6" />
+    <origin xyz="0 0 0.072" rpy="0 0 0" />
+  </joint>
+  <link name="tool0" />
+  <joint name="link_6_a_tool0" type="fixed">
+    <parent link="link_6" />
+    <child link="tool0" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <ros2_control name="IRB120Real" type="system">
+    <hardware>
+      <plugin>abb_hardware_interface/ABBSystemHardware</plugin>
+      <param name="configure_via_rws">true</param>
+      <param name="rws_ip">192.168.125.1</param>
+      <param name="rws_port">80</param>
+      <param name="egm_port">6511</param>
+    </hardware>
+    <joint name="joint_1">
+      <command_interface name="position">
+        <param name="min">-2.87979</param>
+        <param name="max">2.87979</param>
+      </command_interface>
+      <command_interface name="velocity" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="joint_2">
+      <command_interface name="position">
+        <param name="min">-1.91986</param>
+        <param name="max">1.91986</param>
+      </command_interface>
+      <command_interface name="velocity" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="joint_3">
+      <command_interface name="position">
+        <param name="min">-1.91986</param>
+        <param name="max">1.22173</param>
+      </command_interface>
+      <command_interface name="velocity" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="joint_4">
+      <command_interface name="position">
+        <param name="min">-2.79253</param>
+        <param name="max">2.79253</param>
+      </command_interface>
+      <command_interface name="velocity" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="joint_5">
+      <command_interface name="position">
+        <param name="min">-2.094395</param>
+        <param name="max">2.094395</param>
+      </command_interface>
+      <command_interface name="velocity" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="joint_6">
+      <command_interface name="position">
+        <param name="min">-6.98132</param>
+        <param name="max">6.98132</param>
+      </command_interface>
+      <command_interface name="velocity" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+  </ros2_control>
+</robot>
