@@ -1,0 +1,59 @@
+# Cotas de la estructura, fotografías y aclaraciones del operador. El control lee config/celda.yaml.
+unidad_confirmada: cm
+unidad_derivada: mm
+referencia_vertical: plano de montaje del robot Z=0
+herramienta_instalada: ninguna
+origen_j1_en_planta_mm: [0, 0]
+orientacion_base_respecto_al_marco:
+  x_positivo: hacia_el_perfil_de_500_mm_en_la_vista_lateral
+  y_positivo: hacia_el_costado_izquierdo_mirando_desde_j1_hacia_x_positivo
+  z_positivo: arriba
+  fuente: capturas_anotadas_de_rviz_del_23_de_noviembre
+mediciones_desde_j1:
+  - {referencia: centro de giro de J1 a cara interior frontal del marco, valor_cm: 50, valor_mm: 500}
+  - {referencia: centro de giro de J1 a cara interior trasera del marco, valor_cm: 20, valor_mm: 200}
+  - {referencia: centro de giro de J1 a cada cara interior lateral del marco, valor_cm: 35, valor_mm: 350}
+  - {referencia: sección cuadrada del perfil del marco, valor_cm: 5, valor_mm: 50}
+  - {referencia: plano de montaje del robot a borde exterior superior del marco, valor_cm: 19, valor_mm: 190, eje: Z, confirmado_por_operador: true}
+geometria_perimetral_derivada_mm:
+  interior: {x_min: -200, x_max: 500, y_min: -350, y_max: 350, z_superior: 190}
+  exterior: {x_min: -250, x_max: 550, y_min: -400, y_max: 400, z_superior: 190}
+  perfil: {seccion_mm: 50, z_min: 140, z_max: 190}
+elementos_interiores:
+  travesanos: ninguno
+  confirmado_por_operador: true
+criterios_de_verificacion:
+  margen_mm: 10
+  error_articular_deg: [1, 1, 1, 1, 1, 1]
+  velocidad_max_pct_vmax: 75
+  fuente: indicado_por_operador
+verificacion_en_celda:
+  soportes_inferiores_y_placa: fuera_del_alcance_de_las_piezas_moviles
+  fuente: confirmacion_del_encargado_comunicada_por_la_operadora
+holgura_base_perfil_trasero:
+  medida_fisica_reportada_mm: 45
+  desde: carcasa fija de la base del brazo
+  hasta: cara interior del tubo trasero
+  evidencia_fotografica:
+    lectura_aproximada_mm: [110, 120]
+    nota: La cara interior cruza la cinta cerca de 4.5 pulgadas. El gancho apoya arriba de la saliente inferior visible.
+    si_corresponde_a_la_medicion_reportada: por_confirmar
+fuentes:
+  - archivo: Imagen1.jpeg
+    cotas:
+      - {referencia: lado del marco superior, valor_cm: 80, valor_mm: 800}
+      - {referencia: lado perpendicular del marco superior, valor_cm: 80, valor_mm: 800}
+      - {referencia: superficie de los travesaños desde Z=0, valor_cm: 19, z_mm: 190, confirmado_por_operador: true}
+      - {referencia: tramo vertical dibujado sobre el pie blanco, valor_cm: 18, valor_mm: 180, extremos_confirmados: false}
+  - archivo: Imagen2.jpeg
+    cotas:
+      - {referencia: espacio libre hacia el frente, valor_cm: 44.5, valor_mm: 445, confirmado_por_operador: true, uso_geometrico: false, nota: sustituida por distancia J1-cara interior frontal de 500 mm}
+      - {referencia: tramo marcado en el lado opuesto del frente, valor_cm: 14, valor_mm: 140, identificacion_del_lado: inferida de la fotografía}
+  - archivo: Imagen3.jpeg
+    cotas:
+      - {referencia: espacio libre al costado izquierdo en la vista, valor_cm: 29.5, valor_mm: 295, confirmado_por_operador: true, uso_geometrico: false, nota: sustituida por distancia J1-cara interior lateral de 350 mm}
+      - {referencia: espacio libre al costado derecho en la vista, valor_cm: 29.5, valor_mm: 295, confirmado_por_operador: true, uso_geometrico: false, nota: sustituida por distancia J1-cara interior lateral de 350 mm}
+pendientes:
+  - medir en la escala métrica la menor holgura entre la saliente inferior de la base fija y el tubo trasero
+  - planos que delimitan la cota de 180 mm y alturas de los elementos restantes
+  - comprobación en la celda de las tolerancias de seguimiento y medición

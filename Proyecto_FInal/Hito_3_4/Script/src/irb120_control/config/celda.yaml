@@ -1,0 +1,44 @@
+# Cotas interpretadas desde J1 a las caras interiores en las dos vistas de RViz.
+# Vista lateral: 200 mm hacia -X y 500 mm hacia +X. Vista frontal: Y=-350/+350.
+# Perfil cuadrado de 50 mm.
+# La cara superior exterior está a Z=190, por lo que los perfiles están en Z=140..190.
+# El encargado confirmó que los soportes inferiores y la placa están fuera del alcance móvil.
+# IRB 120. Levantar las cotas de la estructura instalada, en milímetros.
+# Origen = centro de la base en su plano de montaje, ejes de base_link del URDF.
+version: 1
+marco: base_link
+# Los cuatro perfiles registrados cubren el bastidor al alcance de las partes móviles.
+# Volver a dejar la celda pendiente si cambia el montaje, el útil o el bastidor.
+medida: true
+# Separación positiva adicional en mm. Incluir tolerancias de medición y montaje,
+# discrepancia CAD/robot, flexión y la separación residual requerida en la celda.
+margen_mm: 10
+# Proteger todo el semiespacio bajo la superficie de montaje en base_link.
+# La base fija apoya en este plano. Todos los cuerpos móviles deben respetarlo.
+plano_montaje_z_mm: 0
+autocolision: true
+# Límite de velocidad ajustable del panel físico, en porcentaje de vMax de RAPID.
+velocidad_max_pct: 75
+# Seis cotas positivas J1..J6 en grados. Cada una debe cubrir error de lectura,
+# seguimiento, redondeo y sobrepaso respecto al intervalo entre consignas reales.
+error_articular_deg: [1, 1, 1, 1, 1, 1]
+# Caja completa de herramienta, adaptadores, dedos y pieza, en tool0 (brida).
+# Medir los extremos X/Y/Z mínimos y máximos. El TCP nominal de 150 mm define
+# un punto; la envolvente debe incluir el volumen físico para cada apertura.
+# Formato: {nombre: montaje, min_mm: [xmin, ymin, zmin], max_mm: [xmax, ymax, zmax]}
+# Montaje actual confirmado por el operador. La malla de tool0 incluye la brida real.
+# El TCP matemático a +150 mm se puede seleccionar con cualquiera de los dos montajes.
+herramienta_tool0: {montaje: brida_libre}
+# Una caja en base_link por perfil, travesaño, placa u obstáculo, midiendo las
+# caras exteriores. Para piezas inclinadas se puede usar su caja envolvente o
+# varias cajas solapadas que juntas cubran el perfil entero, incluidos extremos.
+# Estas cuatro cajas cubren los perfiles superiores confirmados.
+# Para la placa atornillada bajo el robot, añadir apoyo_base: true SOLO si su
+# cara superior está en Z=0. Todos los cuerpos móviles se comprueban contra ella.
+# El par base fija/perfil trasero se revisa en la instalación. El margen de
+# barrido se aplica a todos los eslabones móviles frente a ese perfil.
+obstaculos:
+  - {nombre: perfil_frontal, min_mm: [500, -400, 140], max_mm: [550, 400, 190]}
+  - {nombre: perfil_trasero, min_mm: [-250, -400, 140], max_mm: [-200, 400, 190], revision_base_fija: true}
+  - {nombre: perfil_izquierdo, min_mm: [-200, 350, 140], max_mm: [500, 400, 190]}
+  - {nombre: perfil_derecho, min_mm: [-200, -400, 140], max_mm: [500, -350, 190]}
