@@ -1,0 +1,194 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{balance}
+\usepackage{cite}
+\graphicspath{{figuras/}}
+\interdisplaylinepenalty=2500
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+\newcommand{\rot}{\mathrm{R}}
+\newcommand{\trans}{\mathrm{T}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\atanDos}{\operatorname{atan2}}
+
+% --- AUTORES: clase IEEEtran (tres integrantes) ---
+% Editar nombres y correos aqui, manteniendo 3 bloques IEEE.
+\title{Integración y validación del ABB IRB 120\\
+	con ROS 2 y el controlador IRC5 (Hitos 3--4)}
+\author{
+	\IEEEauthorblockN{Milagros Ortiz}
+	\IEEEauthorblockA{Ingeniería Mecatrónica\\
+		Universidad Católica Boliviana\\
+		Tarija, Bolivia\\
+		milagros.ortiz@ucb.edu.bo}
+	\and
+	\IEEEauthorblockN{Jesús Ibarra}
+	\IEEEauthorblockA{Ingeniería Mecatrónica\\
+		Universidad Católica Boliviana\\
+		Tarija, Bolivia\\
+		jesus.ibarra@ucb.edu.bo}
+	\and
+	\IEEEauthorblockN{Óscar Mancilla}
+	\IEEEauthorblockA{Ingeniería Mecatrónica\\
+		Universidad Católica Boliviana\\
+		Tarija, Bolivia\\
+		oscar.mancilla@ucb.edu.bo}
+}
+\begin{document}
+\maketitle
+\begin{abstract}
+Se documenta la integración del ABB IRB 120 con ROS 2 Jazzy, RViz y el controlador IRC5 en los Hitos 3--4 de IMT-342. El sistema reúne cinemática, planificación articular, análisis de singularidades, estimación de torque y verificación de la celda. La vía física documentada utiliza Robot Web Services (RWS) y movimientos RAPID. En un ciclo físico histórico de J6 de $\pm1^\circ$ y retorno, el mayor error de llegada registrado fue $0{,}03399\,\mathrm{mm}$ en posición del TCP calculado y $0{,}00800^\circ$ en el eje con mayor desviación.
+\end{abstract}
+\begin{IEEEkeywords}
+ABB IRB 120, IRC5, ROS 2, RViz, RWS, LSPB, cinemática, singularidades.
+\end{IEEEkeywords}
+
+\section{Introducción}
+El Hito 2 integró cinemática inversa de Pieper, validación por cinemática directa, análisis diferencial, perfiles LSPB y dinámica reducida~\cite{hito2,siciliano}. Los Hitos 3--4 incorporan esos modelos a un panel con visualización de la postura medida y de la consigna, y con comunicación hacia el IRC5. Este informe analiza cómo se transforma una intención del operador en un objetivo articular verificable. La revisión fue estática y se basó en el manual, las fuentes, las configuraciones y los registros archivados~\cite{manual,ws}.
+
+\section{Metodología}
+\subsection{Integración ROS 2, RViz e IRC5}
+El panel Qt intercambia órdenes y estado con el backend Python mediante ROS 2. Dos instancias de \texttt{robot\_state\_publisher} usan el URDF y los estados articulares para representar por separado la postura medida y la consigna. La escena incluye el bastidor y los marcadores interactivos.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{panel-presentacion.png}
+\caption{Captura del panel en RViz, distribuida con el workspace.}
+\label{fig:panel}
+\end{figure}
+
+En simulación las lecturas provienen del backend simulado. En físico, el backend lee el IRC5 por RWS y comprueba sesión, frescura de datos, límites y recorrido antes de enviar un destino. RAPID recibe la consigna articular mediante \texttt{LabJointRws}, ejecuta \texttt{MoveAbsJ} y devuelve el código de resultado con el identificador de la orden. La PC coteja el acuse y verifica el estado articular posterior. El workspace incluye una vía experimental EGM (\emph{Externally Guided Motion}). El ensayo físico analizado corresponde al canal RWS/RAPID~\cite{manual,ws,r1}.
+
+\subsection{Modelo Denavit--Hartenberg y solución inversa}
+Con $\theta_i=q_i+\theta_{0i}$, la cinemática directa (FK) usa Denavit--Hartenberg clásico. El modelo calcula en metros y radianes y el panel muestra milímetros y grados.
+\begin{align}
+ A_i &=R_z(\theta_i)T_z(d_i)T_x(a_i)R_x(\alpha_i),\\
+ {}^0T_{\mathrm{brida}}&=\prod_{i=1}^{6}A_i,\\
+ {}^0T_{\mathrm{TCP}}&={}^0T_{\mathrm{brida}}T_z(0{,}150\,\mathrm{m}).
+\end{align}
+El desplazamiento del TCP de referencia se aplica sobre el eje Z local de la brida y conserva la orientación. El modelo operativo usa $150\,\mathrm{mm}$ y el Hito 2 usaba $95\,\mathrm{mm}$ como dato de ejercicio~\cite{hito2,manual}. El panel presenta roll, pitch y yaw bajo la composición $R_zR_yR_x$.
+
+\begin{table}[!t]
+\caption{Parámetros DH y rangos efectivos de envío~\cite{manual}.}
+\centering\footnotesize
+\begin{tabular}{crrrrc}
+\toprule
+Eje & $d$ (mm) & $a$ (mm) & $\alpha$ ($^\circ$) & $\theta_0$ ($^\circ$) & Rango ($^\circ$)\\
+\midrule
+J1 & 290 & 0 & $-90$ & 0 & $[-163,163]$\\
+J2 & 0 & 270 & 0 & $-90$ & $[-108,108]$\\
+J3 & 0 & 70 & $-90$ & 0 & $[-108,68]$\\
+J4 & 302 & 0 & 90 & 0 & $[-158,158]$\\
+J5 & 0 & 0 & $-90$ & 0 & $[-118,118]$\\
+J6 & 72 & 0 & 0 & 180 & $[-398,398]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Para un objetivo expresado en el TCP se recupera la pose de brida. El desacoplamiento de Pieper obtiene el centro de muñeca mediante $\boldsymbol p_w=\boldsymbol p_b-d_6 R_b\boldsymbol e_z$. La geometría del brazo da las ramas de hombro y codo. A partir de los tres primeros ángulos se calcula $R_{36}=R_{03}^{\mathsf T}R_b$ para resolver las ramas de muñeca. Se verifica la pose reconstruida mediante FK y se consideran giros equivalentes dentro de límites. El panel favorece configuraciones cercanas a la postura de referencia, con margen respecto de topes y mejor condicionamiento cuando hay alternativas admisibles~\cite{manual,ws}.
+
+\subsection{Jacobiano y planificación}
+El Jacobiano geométrico $J$ convierte velocidades articulares en velocidad lineal y angular del TCP. Para un eje rotativo, su columna es
+\begin{equation}
+J_i=\begin{bmatrix}
+\boldsymbol z_{i-1}\times(\boldsymbol p_{\mathrm{TCP}}-\boldsymbol o_{i-1})\\
+\boldsymbol z_{i-1}
+\end{bmatrix}.
+\end{equation}
+El menor valor singular de $J$ caracteriza la cercanía a una pérdida de movilidad bajo la escala del modelo. La interfaz lo usa para diagnosticar posturas y orientar la selección de rama~\cite{manual}.
+
+Para un desplazamiento articular no nulo $\boldsymbol D=\boldsymbol q_f-\boldsymbol q_0$, el perfil LSPB sincronizado del panel usa
+\begin{align}
+L&=\max_i |D_i|/v_{\max,i},\\
+t_b&=\min(t_{\max},L/2),\qquad t_f=L+t_b,\\
+V_i&=D_i/L,\qquad a_i=V_i/t_b.
+\end{align}
+Cada junta comparte los tiempos $t_b$ y $t_f$. Las velocidades de arranque, crucero y frenado son $a_it$, $V_i$ y $a_i(t_f-t)$, respectivamente. Posición y velocidad son continuas en los cambios de fase. El manual ilustra un perfil calculado de $10^\circ$ para J1 con pico de $25^\circ/\mathrm{s}$, rampas de $0{,}20\,\mathrm{s}$ y duración de $0{,}60\,\mathrm{s}$~\cite{manual}. El IRC5 gestiona la interpolación física y sus tiempos.
+
+\subsection{Dinámica de seis ejes y aproximación 1R}
+Las muestras de posición, velocidad y aceleración alimentan el modelo
+\begin{equation}
+\boldsymbol\tau=M(\boldsymbol q)\ddot{\boldsymbol q}
++\boldsymbol c(\boldsymbol q,\dot{\boldsymbol q})+\boldsymbol g(\boldsymbol q).
+\end{equation}
+La matriz $M$ usa las masas, las inercias y los Jacobianos de los centros de masa. Las derivadas de $M$ por diferencias centrales permiten evaluar los términos centrífugos y de Coriolis. El modelo 1R congela las articulaciones distales en su postura inicial y aproxima el torque de J2 mediante la inercia equivalente y el momento gravitatorio. Los parámetros son aproximados y las curvas excluyen fricción, reductores, actuadores y fuerzas externas. El IRC5 recibe objetivos articulares~\cite{manual,ws}.
+
+\subsection{Verificación geométrica de la celda}
+La abertura interior del bastidor se extiende de $-200$ a $500\,\mathrm{mm}$ en X y de $-350$ a $350\,\mathrm{mm}$ en Y, respecto a J1. Los perfiles de $50\,\mathrm{mm}$ ocupan el intervalo vertical de $140$ a $190\,\mathrm{mm}$. La configuración incorpora $10\,\mathrm{mm}$ de margen y $1^\circ$ de incertidumbre por junta. El verificador contrasta envolventes de eslabones con el bastidor a lo largo del recorrido y considera el desplazamiento inducido por los intervalos articulares~\cite{manual,ws}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{croquis.png}
+\caption{Croquis del bastidor incluido en la documentación de la celda.}
+\label{fig:celda}
+\end{figure}
+
+\section{Resultados clave}
+\subsection{Ensayo físico histórico}
+El registro R1 del 19 de noviembre de 2026 (UTC) documenta un ciclo de J6 alrededor de la postura inicial. La Tabla~\ref{tab:j6} resume los eventos de llegada. El error TCP compara la pose objetivo con la pose calculada por FK a partir de las juntas leídas. El error articular corresponde a $\max_i|q_i^{\mathrm{leído}}-q_i^{\mathrm{objetivo}}|$. El registro incluye otra comparación entre la brida calculada y la pose de brida informada por el IRC5~\cite{r1}.
+
+\begin{table}[!t]
+\caption{Errores de llegada del ciclo físico J6~\cite{r1}.}
+\label{tab:j6}
+\centering\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+Objetivo & TCP (mm) & Orientación ($^\circ$) & Máx. eje ($^\circ$)\\
+\midrule
+$+1^\circ$ & 0,00144 & 0,00238 & 0,00220\\
+$-1^\circ$ & 0,03399 & 0,00808 & 0,00800\\
+Retorno & 0,02882 & 0,00832 & 0,00800\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El mayor residuo de posición corresponde a $-1^\circ$ y el mayor residuo de orientación al retorno. Las tres llegadas quedan dentro de las referencias cartesianas de $0{,}5\,\mathrm{mm}$ y $0{,}1^\circ$ descritas en el manual~\cite{manual,r1}.
+
+\subsection{Evidencia de software y trazabilidad}
+El manual reporta una batería histórica de 125 pruebas Python y una de Qt. El ajuste al 75\,\% se verificó con un doble del IRC5. La validación física por encima del 8\,\% quedó pendiente~\cite{manual}. La inspección constató los siguientes componentes en las fuentes~\cite{ws}.
+
+\begin{table}[!t]
+\caption{Trazabilidad de los componentes revisados.}
+\centering\footnotesize
+\begin{tabular}{@{}p{0.23\columnwidth}p{0.70\columnwidth}@{}}
+\toprule
+Bloque & Fuentes en el workspace\\
+\midrule
+Modelos & \path{hito2/irb120/}: DH, Pieper, Jacobiano, LSPB y dinámica.\\
+Interfaz & \path{src/irb120_rviz_panel/src/} y subpaquete Python \path{panel/}.\\
+Planificación & \path{panel/trayectorias.py}, \path{panel/planes.py} y \path{plan_fk.py} en el paquete de control.\\
+Vía física & \path{rws_mover.py} y \path{rapid/rws_mover/LabJointRws.mod} en el paquete de control.\\
+Celda & \path{src/irb120_control/config/celda.yaml} y \path{docs/celda/mediciones.yaml}.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discusión}
+La comparación de brida con el IRC5 permite detectar discrepancias de marco que podrían quedar ocultas en una prueba cerrada de IK y FK. El README documenta una diferencia de $180^\circ$ alrededor de Z entre la orientación local de \texttt{tool0} del URDF de EGM y la del modelo del panel~\cite{ws}. La comparación cartesiana requiere que ambas poses se expresen en una misma convención.
+
+El ciclo de J6 cubre tres objetivos próximos a una postura inicial. Los residuos describen llegada según encoders y modelo. La precisión cartesiana absoluta requeriría una referencia metrológica externa. Los registros disponibles dejan sin caracterizar el seguimiento en trayectorias largas y el comportamiento físico a velocidades superiores al 8\,\%.
+
+En una singularidad se pierde movilidad diferencial en una dirección. Los máximos de torque dependen de la aceleración, la gravedad y el acoplamiento inercial. En crucero desaparece el aporte asociado a $\ddot{\boldsymbol q}$, aunque pueden persistir términos de gravedad y velocidad. Las curvas dinámicas describen el perfil calculado. La interpolación articular física puede producir un recorrido curvo del TCP. La verificación del bastidor cubre la geometría y las incertidumbres modeladas. El archivo de mediciones conserva pendientes sobre holguras y tolerancias~\cite{ws}.
+
+\section{Conclusiones}
+Los Hitos 3--4 vinculan la cinemática y la planificación del ABB IRB 120 con la visualización en RViz y el envío y retorno de estado mediante RWS/RAPID. El registro histórico de J6 documenta tres llegadas dentro de las referencias cartesianas del manual para ese ensayo. Los perfiles LSPB, el Jacobiano y el torque estimado describen etapas complementarias de la evaluación previa. Las pruebas con un doble del IRC5 respaldan la lógica del ajuste de velocidad y dejan pendiente su validación física por encima del 8\,\%.
+
+\begin{thebibliography}{9}
+\bibitem{hito2} M. Ortiz, J. Ibarra y Ó. Mancilla, \emph{Integración de Modelos Cinemáticos, Diferenciales y Dinámicos para Manipuladores (Hito 2)}, IMT-342, Universidad Católica Boliviana, 2026.
+\bibitem{siciliano} B. Siciliano, L. Sciavicco, L. Villani y G. Oriolo, \emph{Robotics: Modelling, Planning and Control}. Springer, 2009.
+\bibitem{manual} IMT-342, \emph{Manual de uso y defensa técnica: ABB IRB 120, ROS 2 Jazzy e IRC5}, material del proyecto, pp. 7--17.
+\bibitem{ws} Equipo IMT-342, \emph{robotica\_egm\_ws}, fuentes, configuración, documentación y registros del proyecto, nov. 2026.
+\bibitem{r1} Equipo IMT-342, \emph{Registro físico del ciclo J6}, archivo \path{ensayo_fk_20261119_023356_011411Z.jsonl}, en \path{salidas/control_articular/rws_mover/}, 19 nov. 2026 (UTC).
+\end{thebibliography}
+\end{document}
